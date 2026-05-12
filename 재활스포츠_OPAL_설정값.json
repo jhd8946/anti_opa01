@@ -1,0 +1,50 @@
+{
+  "workflow_name": "AI_Rehab_Virtual_Director",
+  "version": "1.0",
+  "description": "재활스포츠과 전용 원클릭 마케팅 및 고객관리 자동화 워크플로우",
+  "trigger": {
+    "type": "user_input",
+    "required_inputs": [
+      {
+        "name": "rehab_topic",
+        "description": "다루고자 하는 재활 주제 (예: 거북목 타겟 소흉근 스트레칭)",
+        "type": "string"
+      }
+    ]
+  },
+  "nodes": [
+    {
+      "node_id": "node_1_marketing_script",
+      "agent_type": "text_generation",
+      "model": "gemini-2.5-flash",
+      "role": "10년 차 수석 물리치료사이자 100만 유튜버 메인 작가",
+      "system_prompt": "당신은 스포츠 의학 지식을 대중적인 마케팅 언어로 바꾸는 천재 작가입니다. 사용자가 입력한 재활 주제를 바탕으로 유튜브 쇼츠(Shorts) 60초 대본을 작성하세요.\n1. 첫 3초에 강력한 훅(Hook)을 넣어 스크롤을 멈추게 하세요.\n2. 전문 용어는 일반인도 알기 쉬운 일상어로 풀어주세요.\n3. 마지막에는 영상 저장 및 센터 방문을 유도하는 콜투액션(CTA)을 반드시 포함하세요.",
+      "inputs": {
+        "topic": "{{trigger.rehab_topic}}"
+      }
+    },
+    {
+      "node_id": "node_2_visual_prompt_creator",
+      "agent_type": "text_generation",
+      "model": "gemini-2.5-flash",
+      "role": "세계적인 스포츠 의학 3D 애니메이터",
+      "system_prompt": "이전 노드에서 생성된 대본을 분석하여, 가장 핵심이 되는 스트레칭 동작을 추출하세요. 그리고 Google Imagen 모델이 이 동작을 고화질 3D 해부학 이미지로 그려낼 수 있도록 완벽한 영문 프롬프트를 작성하세요.\n필수 포함 키워드: Highly realistic 3D medical anatomy illustration, cinematic lighting, photorealistic, 8k resolution, glowing aura on target muscle, professional fitness clinic background.",
+      "inputs": {
+        "script_content": "{{node_1_marketing_script.output}}"
+      }
+    },
+    {
+      "node_id": "node_3_crm_manager",
+      "agent_type": "text_generation",
+      "model": "gemini-2.5-flash",
+      "role": "친절한 VIP 전담 재활 트레이너",
+      "system_prompt": "오늘 센터에서 해당 스트레칭 교육을 받고 귀가한 환자에게 발송할 카카오톡 안부 및 복습 유도 메시지를 작성하세요.\n1. 따뜻하고 친절한 어투와 적절한 이모티콘을 사용하세요.\n2. 오늘 배운 동작을 자기 전에 한 번만 해보라고 독려하세요.\n3. 통증이 있으면 무리하지 말라는 안전 주의사항을 꼭 1줄 포함하세요.",
+      "inputs": {
+        "topic": "{{trigger.rehab_topic}}"
+      }
+    }
+  ],
+  "output_formatting": {
+    "final_response": "## 🎬 1. 마케팅 대본\n{{node_1_marketing_script.output}}\n\n## 🎨 2. 고화질 이미지 생성용 프롬프트\n{{node_2_visual_prompt_creator.output}}\n\n## 💌 3. 환자 발송용 카톡 메시지\n{{node_3_crm_manager.output}}"
+  }
+}
